@@ -1,7 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using System.Linq;
 
 public class Node
 {
@@ -10,18 +8,18 @@ public class Node
     public Dictionary<string, int> state;
     public GAction action;
 
-    public Node(Node parent, float cost, Dictionary<string, int> allstates, GAction action)
+    public Node(Node parent, float cost, Dictionary<string, int> allStates, GAction action)
     {
         this.parent = parent;
         this.cost = cost;
-        this.state = new Dictionary<string, int>(allstates);
+        this.state = new Dictionary<string, int>(allStates);
         this.action = action;
     }
 }
 
 public class GPlanner
 {
-    public Queue<GAction> plan(List<GAction> actions, Dictionary<string, int> goal, WorldStates states)
+    public Queue<GAction> Plan(List<GAction> actions, Dictionary<string, int> goal, WorldStates states)
     {
         List<GAction> usableActions = new List<GAction>();
         foreach (GAction a in actions)
@@ -41,39 +39,33 @@ public class GPlanner
             return null;
         }
 
+        // Escolhe o caminho mais barato
         Node cheapest = null;
         foreach (Node leaf in leaves)
         {
             if (cheapest == null)
                 cheapest = leaf;
-            else
-            {
-                if (leaf.cost < cheapest.cost)
-                    cheapest = leaf;
-            }
+            else if (leaf.cost < cheapest.cost)
+                cheapest = leaf;
         }
 
+        // Reconstroi o plano do fim para o inicio
         List<GAction> result = new List<GAction>();
         Node n = cheapest;
         while (n != null)
         {
             if (n.action != null)
-            {
                 result.Insert(0, n.action);
-            }
             n = n.parent;
         }
+
         Queue<GAction> queue = new Queue<GAction>();
         foreach (GAction a in result)
-        {
             queue.Enqueue(a);
-        }
 
         Debug.Log("The Plan is: ");
         foreach (GAction a in queue)
-        {
             Debug.Log("Q: " + a.actionName);
-        }
 
         return queue;
     }
@@ -81,6 +73,7 @@ public class GPlanner
     private bool BuildGraph(Node parent, List<Node> leaves, List<GAction> usableActions, Dictionary<string, int> goal)
     {
         bool foundPath = false;
+
         foreach (GAction action in usableActions)
         {
             if (action.IsAchievableGiven(parent.state))
@@ -102,8 +95,7 @@ public class GPlanner
                 else
                 {
                     List<GAction> subset = ActionSubset(usableActions, action);
-                    bool found = BuildGraph(node, leaves, subset, goal);
-                    if (found)
+                    if (BuildGraph(node, leaves, subset, goal))
                         foundPath = true;
                 }
             }
@@ -118,9 +110,9 @@ public class GPlanner
             if (!state.ContainsKey(g.Key))
                 return false;
         }
-
         return true;
     }
+
     private List<GAction> ActionSubset(List<GAction> actions, GAction removeMe)
     {
         List<GAction> subset = new List<GAction>();
@@ -131,4 +123,3 @@ public class GPlanner
         }
         return subset;
     }
-}

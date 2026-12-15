@@ -1,7 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
 public sealed class GWorld
 {
     private static readonly GWorld instance = new GWorld();
@@ -14,7 +10,6 @@ public sealed class GWorld
 
     private GWorld()
     {
-
     }
 
     public static GWorld Instance

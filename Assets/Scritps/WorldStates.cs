@@ -1,6 +1,4 @@
-using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 
 [System.Serializable]
 public class WorldState
@@ -23,9 +21,9 @@ public class WorldStates
         return states.ContainsKey(key);
     }
 
-    void AddState(string key, int value)
+    public void AddState(string key, int value)
     {
-        states.Add(key, value);
+        states[key] = value;
     }
 
     public void ModifyState(string key, int value)
@@ -34,7 +32,7 @@ public class WorldStates
         {
             states[key] += value;
             if (states[key] <= 0)
-                states.Remove(key);
+                RemoveState(key);
         }
         else
         {
@@ -50,16 +48,10 @@ public class WorldStates
 
     public void SetState(string key, int value)
     {
-        if (states.ContainsKey(key))
-            states[key] = value;
-        else
-        {
-            states.Add(key, value);
-        }
+        states[key] = value;
     }
 
     public Dictionary<string, int> GetStates()
     {
         return states;
     }
-}
