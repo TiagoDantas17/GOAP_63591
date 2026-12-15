@@ -6,31 +6,57 @@ public sealed class GWorld
     private static readonly GWorld instance = new GWorld();
     private static WorldStates world;
 
-    // Fila de pacientes a espera (guarda GameObjects)
+    // Filas de recursos
     private static Queue<GameObject> patients;
+    private static Queue<GameObject> cubicles;
 
     static GWorld()
     {
         world = new WorldStates();
         patients = new Queue<GameObject>();
+        cubicles = new Queue<GameObject>();
+
+        // Os cubiculos ja existem na cena, por isso a fila comeca cheia
+        GameObject[] cubes = GameObject.FindGameObjectsWithTag("Cubicle");
+        foreach (GameObject c in cubes)
+            cubicles.Enqueue(c);
+
+        // Estado do mundo = numero de cubiculos livres
+        if (cubes.Length > 0)
+            world.ModifyState("FreeCubicle", cubes.Length);
     }
 
     private GWorld()
     {
     }
 
+    // ---- Pacientes ----
     public void AddPatient(GameObject p)
     {
         patients.Enqueue(p);
     }
 
-    // Devolve null se nao houver ninguem na fila
+
     public GameObject RemovePatient()
     {
         if (patients.Count == 0)
             return null;
 
         return patients.Dequeue();
+    }
+
+    // ---- Cubiculos ----
+    public void AddCubicle(GameObject c)
+    {
+        cubicles.Enqueue(c);
+    }
+
+    public GameObject RemoveCubicle()
+    {
+        if (cubicles.Count == 0)
+            return null;
+
+        return cubicles.Dequeue();
     }
 
     public static GWorld Instance

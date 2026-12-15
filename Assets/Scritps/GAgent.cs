@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class SubGoal
 {
@@ -19,6 +20,7 @@ public class GAgent : MonoBehaviour
 {
     public List<GAction> actions = new List<GAction>();
     public Dictionary<SubGoal, int> goals = new Dictionary<SubGoal, int>();
+    public GInventory inventory = new GInventory();
 
     GPlanner planner;
     Queue<GAction> actionQueue;
@@ -90,13 +92,32 @@ public class GAgent : MonoBehaviour
 
             if (currentAction.PrePerform())
             {
+                // Se nao ha target, escolhe um ao acaso entre os objetos com a Tag
                 if (currentAction.target == null && !string.IsNullOrEmpty(currentAction.targetTag))
-                    currentAction.target = GameObject.FindWithTag(currentAction.targetTag);
+                {
+                    GameObject[] options = GameObject.FindGameObjectsWithTag(currentAction.targetTag);
+                    if (options.Length > 0)
+                        currentAction.target = options[Random.Range(0, options.Length)];
+                }
 
                 if (currentAction.target != null)
                 {
+                    Vector3 dest = currentAction.target.transform.position;
+
+                    // Pequeno desvio aleatorio (so para destinos por Tag),
+                    // para os agentes nao ficarem todos no mesmo ponto
+                    if (!string.IsNullOrEmpty(currentAction.targetTag))
+                    {
+                        Vector3 offset = Random.insideUnitSphere * 1.5f;
+                        offset.y = 0;
+
+                        NavMeshHit hit;
+                        if (NavMesh.SamplePosition(dest + offset, out hit, 2f, NavMesh.AllAreas))
+                            dest = hit.position;
+                    }
+
                     currentAction.running = true;
-                    currentAction.agent.SetDestination(currentAction.target.transform.position);
+                    currentAction.agent.SetDestination(dest);
                 }
                 else
                 {
