@@ -21,6 +21,7 @@ public class GAgent : MonoBehaviour
     public List<GAction> actions = new List<GAction>();
     public Dictionary<SubGoal, int> goals = new Dictionary<SubGoal, int>();
     public GInventory inventory = new GInventory();
+    public WorldStates beliefs = new WorldStates();
 
     GPlanner planner;
     Queue<GAction> actionQueue;
@@ -32,7 +33,12 @@ public class GAgent : MonoBehaviour
     {
         GAction[] acts = this.GetComponents<GAction>();
         foreach (GAction a in acts)
+        {
+            // Todas as acoes partilham o inventario e as crencas deste agente
+            a.inventory = inventory;
+            a.beliefs = beliefs;
             actions.Add(a);
+        }
     }
 
     void CompleteAction()
@@ -58,7 +64,7 @@ public class GAgent : MonoBehaviour
             return;
         }
 
-        // 2) Se nao ha plano, cria um
+        // 2) Se nao ha plano, cria um (usando tambem as crencas do agente)
         if (planner == null || actionQueue == null)
         {
             planner = new GPlanner();
@@ -67,7 +73,7 @@ public class GAgent : MonoBehaviour
 
             foreach (KeyValuePair<SubGoal, int> sg in sortedGoals)
             {
-                actionQueue = planner.Plan(actions, sg.Key.sgoals, null);
+                actionQueue = planner.Plan(actions, sg.Key.sgoals, beliefs);
                 if (actionQueue != null)
                 {
                     currentGoal = sg.Key;
@@ -128,6 +134,7 @@ public class GAgent : MonoBehaviour
             }
             else
             {
+                // PrePerform falhou: cancela o plano e volta a planear no proximo frame
                 actionQueue = null;
             }
         }

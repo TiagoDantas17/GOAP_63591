@@ -16,6 +16,10 @@ public abstract class GAction : MonoBehaviour
     public Dictionary<string, int> preconditions;
     public Dictionary<string, int> effects;
 
+    // Preenchidos pelo GAgent no Start (referencias ao inventario e crencas do agente)
+    public GInventory inventory;
+    public WorldStates beliefs;
+
     public bool running = false;
 
     public GAction()

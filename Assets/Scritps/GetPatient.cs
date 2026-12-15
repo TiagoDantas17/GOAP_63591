@@ -32,18 +32,18 @@ public class GetPatient : GAction
         // O paciente saiu da lista de espera
         GWorld.Instance.GetWorld().ModifyState("Waiting", -1);
 
-        // O paciente recebe o mesmo cubiculo (fica no inventario dele)
+        // A enfermeira fica com o cubiculo no inventario...
+        if (resource != null)
+            inventory.AddItem(resource);
+
+        // ...e o paciente recebe a mesma referencia
         if (target != null)
         {
             GAgent patientAgent = target.GetComponent<GAgent>();
             if (patientAgent != null)
                 patientAgent.inventory.AddItem(resource);
-
         }
 
-
         return true;
-
     }
-
 }
