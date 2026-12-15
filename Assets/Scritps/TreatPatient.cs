@@ -21,6 +21,9 @@ public class TreatPatient : GAction
         inventory.RemoveItem(target);
         GWorld.Instance.GetWorld().ModifyState("FreeCubicle", 1);
 
+        // Nova linha: conta os pacientes em tratamento
+        GWorld.Instance.GetWorld().ModifyState("TreatingPatient", 1);
+
         return true;
     }
 }
