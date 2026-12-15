@@ -17,8 +17,8 @@ public class GetTreated : GAction
 
     public override bool PostPerform()
     {
-        // O paciente esta curado
-        beliefs.ModifyState("isCured", 1);
+        // O paciente ja foi tratado (a acao GoHome precisa deste estado)
+        beliefs.ModifyState("isTreated", 1);
 
         // O cubiculo e devolvido ao mundo pela enfermeira (so uma vez!),
         // por isso aqui so o tiramos do inventario do paciente
